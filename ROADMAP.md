@@ -5,7 +5,7 @@ This is the plan for modernizing the project. It starts from what the v1 code ac
 ## Where v1 stands
 
 - **App:** Flutter 2.2.3, Dart 2.12+ with null safety. State is spread across two singletons (`UserPreferences`, `Colores`), a hand-written stream "bloc" for IP validation (`IPaddressBloc`), and a `provider` `ChangeNotifier` for the theme. It talks to one board at a time, addressed by an IP typed in by hand. Requests are one-way: the app never reads the board's current state.
-- **Firmware:** a single Arduino sketch, `ProyectoLuces/ProyectoLuces.ino`. ESP8266-only, synchronous `ESP8266WebServer`, effects written as blocking `while`/`delay()` loops that poll the server between frames. Wi-Fi credentials, static IP, data pin, and LED count are compile-time constants.
+- **Firmware:** a single Arduino sketch, `ProyectoLuces/ProyectoLuces.ino`. ESP8266-only, synchronous `ESP8266WebServer`, effects written as blocking `while`/`delay()` loops that poll the server between frames. Wi-Fi credentials, static IP, data pin, and LED count are compile-time constants in a git-ignored `config.h`.
 - **Tooling:** no CI and no firmware build config beyond the Arduino IDE. `test/widget_test.dart` is still Flutter's counter template and would fail against this app.
 
 ### Known v1 firmware issues
@@ -15,7 +15,6 @@ Things to fix, or at least not carry over, in the rewrite:
 - `server.on("/luces", loop)` registers Arduino's `loop()` as the route handler. Effects end up running inside the HTTP handler and call `server.handleClient()` from within it, so the call stack depends on the order of requests. It works, but it's fragile.
 - `handleFire()` breaks when `state != "ColorWipe"` instead of `"Fire"`. It leaves after every frame and only keeps animating because `loop()` calls it again, re-reading the color each time.
 - `loop()` calls `handleState()`, which sends an HTTP reply, on every pass while a non-looping state (`ColorPuro`, `TurnOff`, and `Fire` because of the bug above) is active, not once per request.
-- `rainbowCycle()` hard-codes `50` pixels instead of using `LED_COUNT`.
 - `handleSideFill()` writes pixel `numPixels() - i`, which is out of range when `i == 0` (NeoPixel ignores it), so the mirrored fill is off by one and one pixel near the middle never lights.
 - Color order is handled by swapping arguments (`strip.Color(green, red, blue)`) in the user-color effects but not in the preset-color ones.
 - The current effect isn't persisted. After a reset or power cut the strip stays dark until the app sends a new command.

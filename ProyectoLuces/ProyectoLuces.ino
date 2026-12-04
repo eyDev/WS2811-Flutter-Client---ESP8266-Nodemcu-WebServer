@@ -2,16 +2,24 @@
 #include <ESP8266WebServer.h>
 #include <Adafruit_NeoPixel.h>
 
-const char* ssid = "YOURWIFISSID";
-const char* password = "YOURWIFIPASS";
+// Wi-Fi credentials, static IP, and LED strip settings live in config.h, which
+// is git-ignored. Create it from the template before building:
+//   cp ProyectoLuces/config.example.h ProyectoLuces/config.h
+#if defined(__has_include)
+#  if !__has_include("config.h")
+#    error "config.h not found: copy config.example.h to config.h and fill in your values."
+#  endif
+#endif
+#include "config.h"
 
-IPAddress local_IP(192, 168, 1, 200);
-IPAddress gateway(192, 168, 1, 1);
-IPAddress subnet(255, 255, 255, 0);
+const char* ssid = WIFI_SSID;
+const char* password = WIFI_PASSWORD;
 
-static const uint8_t LED_PIN = 12;
-#define LED_COUNT 50
-Adafruit_NeoPixel strip(LED_COUNT, LED_PIN, NEO_GRB + NEO_KHZ800);
+IPAddress local_IP = STATIC_IP;
+IPAddress gateway = GATEWAY_IP;
+IPAddress subnet = SUBNET_MASK;
+
+Adafruit_NeoPixel strip(LED_COUNT, LED_PIN, LED_TYPE);
 
 ESP8266WebServer server(80);
 int red;
@@ -28,7 +36,7 @@ void setup() {
   server.begin();
   strip.begin();
   strip.show();
-  strip.setBrightness(255);
+  strip.setBrightness(LED_BRIGHTNESS);
 }
 
 void handleState() {
@@ -53,8 +61,8 @@ void rainbowCycle(int SpeedDelay) {
   byte *c;
   uint16_t i, j;
   for(j=0; j<256*5; j++) {
-    for(i=0; i< 50; i++) {
-      c=Wheel(((i * 256 / 50) + j) & 255);
+    for(i=0; i< LED_COUNT; i++) {
+      c=Wheel(((i * 256 / LED_COUNT) + j) & 255);
       strip.setPixelColor(i, *c, *(c+1), *(c+2));
       getRequests();
       if (state != "Rainbow") break;
