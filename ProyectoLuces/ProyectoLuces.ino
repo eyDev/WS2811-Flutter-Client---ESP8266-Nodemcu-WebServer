@@ -5,12 +5,15 @@
 // Wi-Fi credentials, static IP, and LED strip settings live in config.h, which
 // is git-ignored. Create it from the template before building:
 //   cp ProyectoLuces/config.example.h ProyectoLuces/config.h
-#if defined(__has_include)
-#  if !__has_include("config.h")
-#    error "config.h not found: copy config.example.h to config.h and fill in your values."
-#  endif
-#endif
 #include "config.h"
+// The ESP8266 toolchain ships its own config.h (newlib) on the system include
+// path, so the include above succeeds even when ours is missing. Check that the
+// expected settings are really there.
+#if !defined(WIFI_SSID) || !defined(WIFI_PASSWORD) || !defined(STATIC_IP) || \
+    !defined(GATEWAY_IP) || !defined(SUBNET_MASK) || !defined(LED_PIN) || \
+    !defined(LED_COUNT) || !defined(LED_TYPE) || !defined(LED_BRIGHTNESS)
+#  error "ProyectoLuces/config.h is missing or incomplete: copy config.example.h to config.h and fill in your values."
+#endif
 
 const char* ssid = WIFI_SSID;
 const char* password = WIFI_PASSWORD;
@@ -27,6 +30,10 @@ int blue;
 int green;
 String state;
 uint32_t xmasColors[] ={ strip.Color(91, 22, 51), strip.Color(107, 20, 58), strip.Color(178, 248, 41), strip.Color(70, 234, 48), strip.Color(37, 187, 40)};
+
+// Explicit prototype: the Arduino IDE generates this one automatically, but
+// PlatformIO's .ino converter misses it (pointer return type).
+byte * Wheel(byte WheelPos);
 
 void setup() {
   Serial.begin(115200);

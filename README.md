@@ -63,7 +63,8 @@ Screenshots (early 2021):
 .
 ├── ProyectoLuces/
 │   ├── ProyectoLuces.ino         # ESP8266 firmware (Arduino sketch)
-│   └── config.example.h          # settings template; copy to config.h (git-ignored)
+│   ├── config.example.h          # settings template; copy to config.h (git-ignored)
+│   └── platformio.ini            # PlatformIO build with pinned versions
 ├── lib/
 │   ├── main.dart                 # entry point: localization, preferences, theme providers
 │   ├── models/
@@ -85,6 +86,7 @@ Screenshots (early 2021):
 ├── test/widget_test.dart         # default Flutter template test, not adapted to this app
 ├── pubspec.yaml
 ├── LICENSE
+├── MIGRATION_NOTES.md            # v1 dependencies and their v2 replacements
 └── ROADMAP.md
 ```
 
@@ -137,13 +139,42 @@ Then edit `config.h`:
 
 If `config.h` is missing, the build fails with an error that points to it.
 
-### Build and flash (Arduino IDE)
+### Build and flash with PlatformIO
+
+`ProyectoLuces/platformio.ini` pins the ESP8266 platform (Arduino core 3.1.2) and Adafruit NeoPixel, so every build uses the same versions. Install PlatformIO Core (for example `pipx install platformio`, or the PlatformIO extension for VS Code), then run these from the repository root.
+
+Build:
+
+```bash
+pio run -d ProyectoLuces
+```
+
+Build and flash over USB:
+
+```bash
+pio run -d ProyectoLuces -t upload
+```
+
+Open the serial monitor:
+
+```bash
+pio device monitor -d ProyectoLuces
+```
+
+The first build downloads the toolchain and libraries into `~/.platformio`. Build output goes to `ProyectoLuces/.pio/`, which is git-ignored.
+
+### Build and flash with the Arduino IDE
 
 1. Install the ESP8266 core: add `https://arduino.esp8266.com/stable/package_esp8266com_index.json` under **File → Preferences → Additional boards manager URLs**, then install **esp8266** from the Boards Manager.
 2. Install **Adafruit NeoPixel** from the Library Manager.
 3. Open `ProyectoLuces/ProyectoLuces.ino`. The IDE shows `config.h` as a tab next to the sketch.
 4. Select **NodeMCU 1.0 (ESP-12E Module)** and the board's serial port, then upload.
-5. Test it from any machine on the same network. The board replies `changed`:
+
+The IDE installs whatever versions are current, so its builds aren't pinned like the PlatformIO ones.
+
+### Test
+
+From any machine on the same network. The board replies `changed`:
 
 ```bash
 curl -X POST "http://192.168.1.200/luces?state=Rainbow"
@@ -161,7 +192,7 @@ curl -X POST "http://192.168.1.200/luces?state=TurnOff"
 
 ### Toolchain
 
-The app targets Flutter 2.x with sound null safety (`sdk: ">=2.12.0 <3.0.0"`; `.metadata` records Flutter 2.2.3 stable). It doesn't build as-is on current Flutter 3 releases: the committed `pubspec.lock` no longer resolves, `flutter analyze` fails on the removed `TextTheme.bodyText1`, and the Android project uses Gradle 6.7, Android Gradle Plugin 4.1.0, and Kotlin 1.3.50. Updating all of that is part of v2.
+The app targets Flutter 2.x with sound null safety (`sdk: ">=2.12.0 <3.0.0"`; `.metadata` records Flutter 2.2.3 stable). It doesn't build as-is on current Flutter 3 releases: the committed `pubspec.lock` no longer resolves, `flutter analyze` fails on the removed `TextTheme.bodyText1`, and the Android project uses Gradle 6.7, Android Gradle Plugin 4.1.0, and Kotlin 1.3.50. Updating all of that is part of v2; [MIGRATION_NOTES.md](MIGRATION_NOTES.md) lists every item.
 
 To build v1 today, pin the old SDK, for example with [FVM](https://fvm.app):
 
@@ -199,7 +230,7 @@ v1 stays in this repository as a working reference, but it's showing its age: ef
 - Rewrite the firmware around a non-blocking effect engine with WebSocket and MQTT control and OTA updates, building for both ESP8266 and ESP32.
 - Integrate locally with Home Assistant (MQTT discovery) and, on ESP32, Matter.
 
-The details, a list of known v1 issues, and open questions are in [ROADMAP.md](ROADMAP.md).
+The details, a list of known v1 issues, and open questions are in [ROADMAP.md](ROADMAP.md). The exact SDK constraints, packages, and libraries v1 uses, with their v2 replacements, are in [MIGRATION_NOTES.md](MIGRATION_NOTES.md).
 
 ## Credits
 

@@ -1,12 +1,12 @@
 # Roadmap: v2
 
-This is the plan for modernizing the project. It starts from what the v1 code actually does (see [README.md](README.md)). Nothing below is implemented yet.
+This is the plan for modernizing the project. It starts from what the v1 code actually does (see [README.md](README.md)). Nothing below is implemented yet. For the exact versions v1 depends on and what each one is replaced with, see [MIGRATION_NOTES.md](MIGRATION_NOTES.md).
 
 ## Where v1 stands
 
 - **App:** Flutter 2.2.3, Dart 2.12+ with null safety. State is spread across two singletons (`UserPreferences`, `Colores`), a hand-written stream "bloc" for IP validation (`IPaddressBloc`), and a `provider` `ChangeNotifier` for the theme. It talks to one board at a time, addressed by an IP typed in by hand. Requests are one-way: the app never reads the board's current state.
 - **Firmware:** a single Arduino sketch, `ProyectoLuces/ProyectoLuces.ino`. ESP8266-only, synchronous `ESP8266WebServer`, effects written as blocking `while`/`delay()` loops that poll the server between frames. Wi-Fi credentials, static IP, data pin, and LED count are compile-time constants in a git-ignored `config.h`.
-- **Tooling:** no CI and no firmware build config beyond the Arduino IDE. `test/widget_test.dart` is still Flutter's counter template and would fail against this app.
+- **Tooling:** no CI. The firmware builds with the Arduino IDE or with PlatformIO (`ProyectoLuces/platformio.ini`, `nodemcuv2` only). `test/widget_test.dart` is still Flutter's counter template and would fail against this app.
 
 ### Known v1 firmware issues
 
@@ -32,7 +32,7 @@ Not goals: a cloud relay or hosted remote access (use a VPN into your LAN if you
 ## Phase 0: Groundwork
 
 - Tag the current state as `v1` before restructuring.
-- Convert the sketch to a PlatformIO project with `nodemcuv2` and `esp32dev` environments.
+- Get the `esp32dev` environment in `ProyectoLuces/platformio.ini` building. It's there but commented out until the ESP8266-only includes are ported (see [MIGRATION_NOTES.md](MIGRATION_NOTES.md)). `nodemcuv2` already builds.
 - Settle the layout. Proposal:
 
   ```
@@ -63,7 +63,7 @@ Not goals: a cloud relay or hosted remote access (use a VPN into your LAN if you
 
 - The firmware advertises `_http._tcp` with a TXT record that identifies it (device type, firmware version, LED count).
 - The app browses with a plugin that uses the platform's own service discovery (Android NSD, Apple Bonjour), such as `nsd`. On iOS, raw multicast sockets need a special entitlement from Apple; Bonjour browsing doesn't.
-- iOS needs `NSLocalNetworkUsageDescription` and `NSBonjourServices` in `Info.plist`. Neither is there today.
+- iOS needs `NSLocalNetworkUsageDescription` and `NSBonjourServices` in `ios/Runner/Info.plist`. Neither is there today.
 - Keep manual IP entry as a fallback. Some routers and guest networks block multicast.
 - Replace the single `ipAddress` preference with a list of devices.
 

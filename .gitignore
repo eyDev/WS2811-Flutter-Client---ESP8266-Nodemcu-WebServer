@@ -11,6 +11,8 @@ secrets.h
 .pio/
 .pioenvs/
 .piolibdeps/
+# Temporary file PlatformIO writes next to the sketch during a build
+*.ino.cpp
 # Exported firmware images (Arduino IDE "Export compiled binary", arduino-cli)
 *.bin
 *.elf
