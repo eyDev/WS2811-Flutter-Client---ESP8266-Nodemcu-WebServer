@@ -62,7 +62,8 @@ Screenshots (early 2021):
 ```
 .
 ├── ProyectoLuces/
-│   └── ProyectoLuces.ino         # ESP8266 firmware (Arduino sketch)
+│   ├── ProyectoLuces.ino         # ESP8266 firmware (Arduino sketch)
+│   └── config.example.h          # settings template; copy to config.h (git-ignored)
 ├── lib/
 │   ├── main.dart                 # entry point: localization, preferences, theme providers
 │   ├── models/
@@ -89,17 +90,18 @@ Screenshots (early 2021):
 
 ## Hardware
 
-What the sketch assumes:
+Defaults, as set in `config.example.h` (see [Configure](#configure)):
 
-| Item | Value in the sketch | Where to change it |
+| Item | Default | Where to change it |
 | --- | --- | --- |
 | Board | NodeMCU or another ESP8266 board (uses `ESP8266WiFi` and `ESP8266WebServer`) | – |
-| LED protocol | WS2811/WS281x, 800 kHz (`NEO_KHZ800`) | `Adafruit_NeoPixel strip(...)` |
-| Data pin | GPIO12, labeled **D6** on a NodeMCU | `LED_PIN` |
-| LED count | 50 | `LED_COUNT`, and the hard-coded `50` in `rainbowCycle()` |
-| Color order | Declared `NEO_GRB`, but user-picked colors are passed as `strip.Color(green, red, blue)` | strip declaration and the `strip.Color(...)` calls |
-| Network | Static IP `192.168.1.200`, gateway `192.168.1.1`, mask `255.255.255.0` | `local_IP`, `gateway`, `subnet` |
-| HTTP | Port 80, route `/luces` | `server`, `server.on(...)` |
+| LED protocol | WS2811/WS281x, 800 kHz (`NEO_KHZ800`) | `LED_TYPE` in `config.h` |
+| Data pin | GPIO12, labeled **D6** on a NodeMCU | `LED_PIN` in `config.h` |
+| LED count | 50 | `LED_COUNT` in `config.h` |
+| Brightness | 255 (full) | `LED_BRIGHTNESS` in `config.h` |
+| Color order | Declared `NEO_GRB`, but user-picked colors are passed as `strip.Color(green, red, blue)` | `LED_TYPE` in `config.h`, and the `strip.Color(...)` calls in the sketch |
+| Network | Static IP `192.168.1.200`, gateway `192.168.1.1`, mask `255.255.255.0` | `STATIC_IP`, `GATEWAY_IP`, `SUBNET_MASK` in `config.h` |
+| HTTP | Port 80, route `/luces` | `server` and `server.on(...)` in the sketch |
 
 Wiring:
 
@@ -113,20 +115,33 @@ General practice, not something the code depends on:
 
 - Don't power the strip from the NodeMCU's 3V3 pin.
 - The ESP8266 outputs 3.3 V logic. Many WS2811 strips accept it over a short data wire. If you see flicker or random colors, add a level shifter (for example a 74AHCT125) and a small resistor (around 330 Ω) in series with the data line.
-- If red and green come out swapped, your strip's color order differs from the one the sketch was written for. Change `NEO_GRB` (for example to `NEO_RGB`) or the argument order in the `strip.Color(...)` calls.
+- If red and green come out swapped, your strip's color order differs from the one the sketch was written for. Change `LED_TYPE` in `config.h` (for example to `NEO_RGB + NEO_KHZ800`) or the argument order in the `strip.Color(...)` calls.
 
 ## Firmware
 
-The sketch is `ProyectoLuces/ProyectoLuces.ino`. It sits in a folder with the same name because the Arduino IDE requires that. The file was dropped from the repository in commit `0bf7c84` and restored unchanged from its last version in `3d31a33`.
+The sketch is `ProyectoLuces/ProyectoLuces.ino`. It sits in a folder with the same name because the Arduino IDE requires that. The file was dropped from the repository in commit `0bf7c84` and restored from its last version in `3d31a33`.
+
+### Configure
+
+Wi-Fi credentials and hardware settings live in `ProyectoLuces/config.h`. That file is git-ignored, so your credentials never get committed. Create it from the template:
+
+```bash
+cp ProyectoLuces/config.example.h ProyectoLuces/config.h
+```
+
+Then edit `config.h`:
+
+- `WIFI_SSID`, `WIFI_PASSWORD`: your Wi-Fi network.
+- `STATIC_IP`, `GATEWAY_IP`, `SUBNET_MASK`: a free address on your network. If you change `STATIC_IP`, set the same address in the app.
+- `LED_PIN`, `LED_COUNT`, `LED_TYPE`, `LED_BRIGHTNESS`: your strip.
+
+If `config.h` is missing, the build fails with an error that points to it.
 
 ### Build and flash (Arduino IDE)
 
 1. Install the ESP8266 core: add `https://arduino.esp8266.com/stable/package_esp8266com_index.json` under **File → Preferences → Additional boards manager URLs**, then install **esp8266** from the Boards Manager.
 2. Install **Adafruit NeoPixel** from the Library Manager.
-3. Open `ProyectoLuces/ProyectoLuces.ino` and edit the top of the sketch:
-   - `ssid` and `password`: your Wi-Fi credentials (the placeholders are `YOURWIFISSID` and `YOURWIFIPASS`).
-   - `local_IP`, `gateway`, `subnet`: a free address on your network.
-   - `LED_PIN` and `LED_COUNT`, plus the `50` in `rainbowCycle()` if your strip isn't 50 LEDs long.
+3. Open `ProyectoLuces/ProyectoLuces.ino`. The IDE shows `config.h` as a tab next to the sketch.
 4. Select **NodeMCU 1.0 (ESP-12E Module)** and the board's serial port, then upload.
 5. Test it from any machine on the same network. The board replies `changed`:
 

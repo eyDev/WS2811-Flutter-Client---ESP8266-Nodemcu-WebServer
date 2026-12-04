@@ -1,46 +1,65 @@
-# Miscellaneous
-*.class
-*.log
-*.pyc
-*.swp
-.DS_Store
-.atom/
-.buildlog/
-.history
-.svn/
+# ---------------------------------------------------------------------------
+# Local secrets
+# ---------------------------------------------------------------------------
+# Firmware settings with Wi-Fi credentials. Commit config.example.h instead.
+config.h
+secrets.h
 
-# IntelliJ related
-*.iml
-*.ipr
-*.iws
-.idea/
+# ---------------------------------------------------------------------------
+# Arduino / PlatformIO
+# ---------------------------------------------------------------------------
+.pio/
+.pioenvs/
+.piolibdeps/
+# Exported firmware images (Arduino IDE "Export compiled binary", arduino-cli)
+*.bin
+*.elf
+*.hex
 
-# The .vscode folder contains launch configuration and tasks you configure in
-# VS Code which you may wish to be included in version control, so this line
-# is commented out by default.
-#.vscode/
-
-# Flutter/Dart/Pub related
-**/doc/api/
-**/ios/Flutter/.last_build_id
+# ---------------------------------------------------------------------------
+# Flutter / Dart
+# ---------------------------------------------------------------------------
 .dart_tool/
 .flutter-plugins
 .flutter-plugins-dependencies
 .packages
 .pub-cache/
 .pub/
-/build/
-
-# Web related
+.fvm/
+build/
+coverage/
+**/doc/api/
 lib/generated_plugin_registrant.dart
+**/ios/Flutter/.last_build_id
 
-# Symbolication related
+# Symbolication and obfuscation output
 app.*.symbols
-
-# Obfuscation related
 app.*.map.json
 
-# Android Studio will place build artifacts here
+# Android Studio build output (android/ and ios/ have their own .gitignore too)
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# ---------------------------------------------------------------------------
+# IDEs and editors
+# ---------------------------------------------------------------------------
+.vscode/
+.idea/
+*.iml
+*.ipr
+*.iws
+.atom/
+.history
+*.swp
+
+# ---------------------------------------------------------------------------
+# OS and misc
+# ---------------------------------------------------------------------------
+.DS_Store
+Thumbs.db
+*.log
+*.class
+*.pyc
+.buildlog/
+.svn/
